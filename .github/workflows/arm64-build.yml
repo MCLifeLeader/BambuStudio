@@ -1,0 +1,56 @@
+name: Native macOS arm64 build and clipboard tests
+on:
+  push:
+    branches: [qa/13568-macos-pasteboard]
+    paths: [.github/workflows/arm64-build.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 115
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7ef48f9936c4a67d511d83d67b0cbc6b21f29ae0
+          lfs: true
+          persist-credentials: false
+      - name: Verify source and set up CMake
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 7ef48f9936c4a67d511d83d67b0cbc6b21f29ae0
+          git rev-parse HEAD
+          uname -m
+          xcrun --show-sdk-version
+          python3 -m venv "$RUNNER_TEMP/cmake-venv"
+          "$RUNNER_TEMP/cmake-venv/bin/python" -m pip install --disable-pip-version-check cmake==3.31.0
+          echo "$RUNNER_TEMP/cmake-venv/bin" >> "$GITHUB_PATH"
+      - name: Restore the matching upstream arm64 dependency artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          actual=$(git ls-files -z -- deps | xargs -0 -n1 shasum -a 256 | awk '{print $1}' | tr -d '\n' | shasum -a 256 | awk '{print $1}')
+          echo "Dependency digest: $actual"
+          gh api repos/bambulab/BambuStudio/actions/artifacts/15725250248/zip > "$RUNNER_TEMP/mac-dependencies.zip"
+          printf '25342bba1f2008e2fd983f3613d43eb87735e26833a6b3bd582ccb09ad0475f9  %s\n' "$RUNNER_TEMP/mac-dependencies.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/mac-dependencies.zip" -d "$RUNNER_TEMP/mac-dependencies"
+          archive=$(find "$RUNNER_TEMP/mac-dependencies" -type f -name '*.tar.gz')
+          tar -xzf "$archive" -C deps build/arm64
+      - name: Configure the release build and tests
+        run: |
+          cmake -S . -B build/arm64 -G Ninja \
+            -DBBL_RELEASE_TO_PUBLIC=1 -DBBL_INTERNAL_TESTING=0 \
+            -DCMAKE_PREFIX_PATH="$PWD/deps/build/arm64/BambuStudio_deps/usr/local" \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_MACOSX_RPATH=ON \
+            -DCMAKE_MACOSX_BUNDLE=ON -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -DSLIC3R_BUILD_TESTS=ON
+      - name: Build the native app
+        run: |
+          cmake --build build/arm64 --parallel 2 --target BambuStudio
+          file build/arm64/src/BambuStudio.app/Contents/MacOS/BambuStudio
+      - name: Build and run the clipboard CTest
+        run: |
+          cmake --build build/arm64 --parallel 2 --target object_clipboard_tests
+          ctest --test-dir build/arm64 --output-on-failure --no-tests=error -R '^object_clipboard_tests$'

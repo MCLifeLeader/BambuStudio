@@ -1,0 +1,26 @@
+name: Native macOS pasteboard smoke
+on: [push]
+permissions:
+  contents: read
+jobs:
+  pasteboard:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and exercise the production AppKit adapter
+        run: |
+          set -euo pipefail
+          uname -m
+          xcrun --show-sdk-version
+          xcrun clang++ -std=c++17 -Wall -Wextra -Werror -framework AppKit src/StudioObjectClipboardMac.mm src/check.cpp -o /tmp/clipboard-check
+          /tmp/clipboard-check write
+          /tmp/clipboard-check read
+          printf replacement | pbcopy
+          /tmp/clipboard-check expect-text

@@ -24,15 +24,13 @@ jobs:
           uname -m
           xcrun --show-sdk-version
           python3 -m venv "$RUNNER_TEMP/cmake-venv"
-          "$RUNNER_TEMP/cmake-venv/bin/python" -m pip install --disable-pip-version-check cmake==3.31.0
+          "$RUNNER_TEMP/cmake-venv/bin/python" -m pip install --disable-pip-version-check cmake==3.31.0.1
           echo "$RUNNER_TEMP/cmake-venv/bin" >> "$GITHUB_PATH"
       - name: Restore the matching upstream arm64 dependency artifact
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          actual=$(git ls-files -z -- deps | xargs -0 -n1 shasum -a 256 | awk '{print $1}' | tr -d '\n' | shasum -a 256 | awk '{print $1}')
-          echo "Dependency digest: $actual"
           gh api repos/bambulab/BambuStudio/actions/artifacts/15725250248/zip > "$RUNNER_TEMP/mac-dependencies.zip"
           printf '25342bba1f2008e2fd983f3613d43eb87735e26833a6b3bd582ccb09ad0475f9  %s\n' "$RUNNER_TEMP/mac-dependencies.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/mac-dependencies.zip" -d "$RUNNER_TEMP/mac-dependencies"
@@ -49,8 +47,9 @@ jobs:
       - name: Build the native app
         run: |
           cmake --build build/arm64 --parallel 2 --target BambuStudio
+          test -x build/arm64/src/BambuStudio.app/Contents/MacOS/BambuStudio
           file build/arm64/src/BambuStudio.app/Contents/MacOS/BambuStudio
       - name: Build and run the clipboard CTest
         run: |
           cmake --build build/arm64 --parallel 2 --target object_clipboard_tests
-          ctest --test-dir build/arm64 --output-on-failure --no-tests=error -R '^object_clipboard_tests$'
+          ctest --test-dir build/arm64 --verbose --no-tests=error -R '^object_clipboard_tests$'

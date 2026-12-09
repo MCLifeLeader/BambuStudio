@@ -12,9 +12,13 @@ on:
       build-deps-only:
         required: false
         type: boolean
+      macos-only:
+        required: false
+        type: boolean
   
 jobs:
   check_cache: # determines if there is a cache and outputs variables used in caching process
+    if: ${{ !inputs.macos-only || startsWith(inputs.os, 'macos-') }}
     name: Check Cache
     runs-on: ${{ inputs.os }}
     outputs:

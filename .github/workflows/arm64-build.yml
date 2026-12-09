@@ -13,13 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 59ee8a19d1ad1304b8d9a562a249e20932ed4b9b
+          ref: 0e8d39b39a95e3ec6a542c13b0f75574ec9a8dfe
           lfs: true
           persist-credentials: false
       - name: Verify source and set up CMake
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 59ee8a19d1ad1304b8d9a562a249e20932ed4b9b
+          test "$(git rev-parse HEAD)" = 0e8d39b39a95e3ec6a542c13b0f75574ec9a8dfe
           git rev-parse HEAD
           uname -m
           xcrun --show-sdk-version

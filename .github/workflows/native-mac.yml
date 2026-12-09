@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 5c863aae675b57e4b442a8bee1a5883bc7852bcc
+          ref: 59ee8a19d1ad1304b8d9a562a249e20932ed4b9b
           path: merged-source
           persist-credentials: false
       - name: Build and exercise the production AppKit adapter

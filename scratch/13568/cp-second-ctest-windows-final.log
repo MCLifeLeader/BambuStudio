@@ -1,0 +1,127 @@
+UpdateCTestConfiguration  from :C:/Code/git/BambuStudio/build/vs2026/DartConfiguration.tcl
+Test project C:/Code/git/BambuStudio/build/vs2026
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 10
+    Start 10: object_clipboard_tests
+
+10: Test command: C:\Code\git\BambuStudio\build\vs2026\tests\object_clipboard\Release\object_clipboard_tests.exe
+10: Working Directory: C:/Code/git/BambuStudio/build/vs2026/tests/object_clipboard
+10: Test timeout computed to be: 10000000
+10: Testing Object clipboard preserves an editable multipart selection
+10: Passed in 0.029392 [seconds]
+10: 
+10: Testing Object clipboard preserves disabled parents and individual instance flags
+10: Passed in 0.025097 [seconds]
+10: 
+10: Testing Object clipboard accepts POSIX source filenames containing a colon
+10: Passed in 0.024697 [seconds]
+10: 
+10: Testing Build plate clipboard preserves names, membership, and plate-local placement
+10: Passed in 0.023904 [seconds]
+10: 
+10: Testing Build plate clipboard transfers explicitly selected empty plates
+10: Passed in 0.000317 [seconds]
+10: 
+10: Testing Build plate clipboard rejects invalid source membership
+10: Passed in 0.000182 [seconds]
+10: 
+10: Testing Pasting separate SVG objects reserves distinct project archive paths
+10: Passed in 0.048914 [seconds]
+10: 
+10: Testing Copy rejects an invalid editable layer range
+10: Passed in 0.015568 [seconds]
+10: 
+10: Testing Copy requires a structurally valid variable layer profile
+10: Passed in 0.028314 [seconds]
+10: 
+10: Testing Rejected clipboard data does not replace detached outputs
+10: Passed in 0.016786 [seconds]
+10: 
+10: Testing Clipboard filament assignments follow colors when slots are reordered
+10: Passed in 0.002999 [seconds]
+10: 
+10: Testing Clipboard maps a gradient only to the same ordered color ramp
+10: Passed in 0.0286 [seconds]
+10: 
+10: Testing Clipboard appends and reuses an exact custom material without a printer connection
+10: Passed in 0.002223 [seconds]
+10: 
+10: Testing Clipboard preserves distinct portable settings on same-color filaments
+10: Passed in 0.002282 [seconds]
+10: 
+10: Testing Clipboard initializes a new filament from the mounted nozzle rack
+10: Passed in 0.002664 [seconds]
+10: 
+10: Testing Clipboard keeps same-color profiles with different nozzle-variant values separate
+10: Passed in 0.034653 [seconds]
+10: 
+10: Testing Clipboard accepts legacy scalar preset settings
+10: Passed in 0.025166 [seconds]
+10: 
+10: Testing Clipboard only reuses destination-compatible filament slots and presets
+10: Passed in 0.002505 [seconds]
+10: 
+10: Testing Clipboard inserts physical slots ahead of existing mixes and remaps mix dependencies
+10: Passed in 0.002798 [seconds]
+10: 
+10: Testing Clipboard maps mixed components to a common installed nozzle diameter
+10: Passed in 0.00476 [seconds]
+10: 
+10: Testing Clipboard rejects capacity overflow before changing assignments
+10: Passed in 0.002003 [seconds]
+10: 
+10: Testing Clipboard history remaps layer tool changes across plates and preserves other slider edits
+10: Passed in 0.002335 [seconds]
+10: 
+10: Testing Clipboard redo preserves edited slots and remaps every live extruder purge plane
+10: Passed in 0.002198 [seconds]
+10: 
+10: Testing Clipboard history owns its newly embedded filament while the paste uses it
+10: Rollback and abandoned redo leave the saved project clean
+10: Redo restores the material definition after undo
+10: An existing slot using the material keeps it in the project
+10: Passed in 0.009898 [seconds]
+10: 
+10: Testing Appending a clipboard object observes sequential print height limits
+10: Passed in 0.002854 [seconds]
+10: 
+10: Testing Spiral vase paste validation detects multiple regions with the same filament
+10: Passed in 0.001515 [seconds]
+10: 
+10: Testing Sliced clipboard nozzle footprints follow the configured filament regions
+10: Passed in 0.012718 [seconds]
+10: 
+10: Testing Clipboard nozzle reach uses emitted features on an unpainted part
+10: Zero density emits no paths for the sparse infill filament
+10: Solid fill covers less of the bed than the outside walls
+10: A separate raft filament extends outside the part at a lower height
+10: Passed in 0.04909 [seconds]
+10: 
+10: Testing A clipboard plate preview sizes a newly materialized tower using the staged palette
+10: Passed in 0.000919 [seconds]
+10: 
+10: Testing Sequential clearance follows rotated hulls inside overlapping bounding boxes
+10: Passed in 0.002044 [seconds]
+10: 
+10: Testing Sequential clipboard retries can place an object outside the rod collision band
+10: Passed in 0.016715 [seconds]
+10: 
+10: Testing Clipboard placement validates the required tower on the combined plate
+10: Passed in 0.007971 [seconds]
+10: 
+10: ===============================================================================
+10: All tests passed (322 assertions in 32 test cases)
+10: 
+1/1 Test #10: object_clipboard_tests ...........   Passed    0.95 sec
+
+The following tests passed:
+	object_clipboard_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.25 sec

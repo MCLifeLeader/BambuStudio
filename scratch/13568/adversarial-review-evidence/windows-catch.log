@@ -1,0 +1,14 @@
+BambuStudio PR #1 feature head 5b4028937, integration Release libraries 6cdd0b82a
+Windows x64, Visual Studio 2026, Catch 2.13.6
+Filter [adversarial_palette],[adversarial_plate], working directory resources
+palette_probe.cpp(17): passed: live.filament_presets.size() == 3 for: 3 == 3
+palette_probe.cpp(18): passed: live.project_config.option<Slic3r::ConfigOptionStrings>("filament_colour")->values.at(2) == "#333333" for: "#333333" == "#333333"
+palette_probe.cpp(20): failed: live.filament_presets.size() == 2 for: 1 == 2
+palette_probe.cpp(22): failed: std::find(colors.begin(), colors.end(), "#333333") != colors.end() for: {?} != {?}
+palette_probe.cpp(32): passed: plate.get_real_filament_maps(project, &inherited).front() == 2 for: 2 == 2
+palette_probe.cpp(33): passed: inherited for: true
+palette_probe.cpp(35): failed: plate.get_real_filament_maps(project, &inherited).front() == 2 for: 1 == 2
+palette_probe.cpp(36): failed: inherited for: false
+Failed both 2 test cases, failed 4 assertions.
+
+Process exit 4

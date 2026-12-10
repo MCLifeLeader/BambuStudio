@@ -29,20 +29,32 @@ The PR also integrates the upstream Studio v02.09.02.65 release baseline.
 
 The sidebar and clipboard now share the slot permutation used when inserting physical filaments before mixed filaments. Placement regression tests call the same planner used by Paste.
 
+## Follow-up regressions
+
+| Issue | Fix |
+| --- | --- |
+| Undo could restore an old numeric filament assignment after branching discarded the last paste entry. | Older snapshots retain the slot identities needed to resolve assignments against the current palette. |
+| Adding a physical slot before mixed slots could shift existing print-role and per-plate nozzle assignments. | The insertion remaps affected wall, infill, and support assignments, explicit plate mappings, and print order. |
+| Paste could reject an eligible nozzle when a plate inherited an explicitly empty map. | Paste preflight and background slicing share the same plate-config overlay and preserve inherited mappings. |
+| A disabled reference already on the destination could count as a second printable object in spiral-vase mode. | The printable-instance count checks both the parent object and the instance. |
+
 ## Known limitations
 
 | Area | Status |
 | --- | --- |
 | Native Wayland | GTK 3 buffers the payload before Studio can enforce its size limit. The receive-side size check during transfer applies to X11. |
-| Windows GUI verification | An earlier isolated two-process smoke harness was blocked by private window-station creation. The latest Windows run verifies the Release install, startup, and automated clipboard suite. A live two-window Windows run remains open. |
+| Automated Windows two-process smoke | The isolated harness was blocked by private window-station creation. Windows manual testing passed separately. |
 | macOS GUI verification | A previous adapter-only check passed on Apple silicon and Intel. A full two-window application run remains open. |
 
 ## Verification
 
 | Environment | Result |
 | --- | --- |
-| Windows x64 Release | Built and installed the app. The installed executable passed its startup check. The clipboard suite passed **38 cases and 442 assertions**. |
-| Ubuntu WSL 2, X11 | Built and installed the app. The installed executable passed its startup check. The clipboard suite passed **38 cases and 442 assertions**. Five two-window GUI scenarios passed, covering a single object, partial selection after panning, linked objects across plates, empty plates, and undo/redo. |
+| Windows x64 Release | Built and installed the app. The installed executable passed its startup check. The clipboard suite passed **41 cases and 483 assertions**. The undo filter also passed **8 cases and 82 assertions** when run independently. |
+| Ubuntu WSL 2, X11 | Built and installed the app. The installed executable passed its startup check. The clipboard suite passed **41 cases and 483 assertions**. Five two-window GUI scenarios passed, covering a single object, partial selection after panning, linked objects across plates, empty plates, and undo/redo. |
 | Ubuntu WSL 2, Clone regression | Copied one object, cloned a different object, then pasted the original copy in both windows. Saved project contents confirmed that Clone did not replace the explicit copy. |
+| Manual testing | Michael Carey reported passing manual tests on both the Windows and WSL builds. |
+| GitHub Actions, Ubuntu 22.04 x64 | The existing build workflow now builds and runs the clipboard Catch2 target through CTest. The job fails if no test is found. [PR workflow run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799519) |
+| GitHub Actions, macOS 15 Apple silicon and Intel | A smoke test compiles the production AppKit adapter, checks that exact binary data survives between two processes, and verifies that copying text clears the custom format. [PR smoke run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799600) |
 
-The clipboard suite includes regressions for independent palette additions and deletions, inherited nozzle mappings, customized empty plates, and disabled spiral-vase references. This run targeted the clipboard suite and the workflows above.
+The clipboard suite includes regressions for independent palette additions and deletions, branching undo history, mixed-slot reordering, inherited nozzle mappings, customized empty plates, and disabled spiral-vase references.

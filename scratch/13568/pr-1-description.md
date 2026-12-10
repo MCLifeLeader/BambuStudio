@@ -64,3 +64,16 @@ This PR includes the build repairs from our recovery branch in `d12b31c8c`. They
 The combined workflow runs on the `.65` commit `d12b31c8c`. The `.66` change on the branch updates only the version string and was skipped by CI. Upstream PR #13499 tracks several of the same runner failures. [Integrated `.65` build matrix](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48476599343) · [Upstream CI repair #13499](https://github.com/bambulab/BambuStudio/pull/13499)
 
 To run the regression suite locally, configure with `-DSLIC3R_BUILD_TESTS=ON`, build `object_clipboard_tests`, and run `ctest --test-dir <build-dir> -R '^object_clipboard_tests$' --no-tests=error --output-on-failure`.
+
+### Clipboard review follow-up
+
+Implemented in `18dd77619` with regression corrections in `2af5e743d`.
+
+- **Undo after AMS Direct Override or Merge with.** Surviving physical slots keep their identities during Direct Override. Restored assignments and paint follow a merged slot’s chosen target, while nozzle and volume settings stay attached to the surviving slot.
+- **By-layer prime tower.** Paste checks the projected tower footprint against the same machine and clumping exclusions as slicing before accepting the placement.
+- **X11 clipboard receipt.** Paste revalidates the project, destination plate, and editor state after clipboard retrieval. Switching plates, rebuilding the destination, or leaving Prepare during a transfer cancels the paste.
+- **Findings closed after review.** The normal H2C project-load path normalizes the legacy mapping mode before Paste. Local-only Copy and Cut retain the documented system clipboard behavior.
+
+The first post-push review found two regressions. Undo could restore feature overrides that a filament merge had cleared, and a fixed prime tower could retry placement even though moving objects could not clear its exclusion. The follow-up preserves the cleared overrides and stops futile retries. An independent review of `2af5e743d` confirmed both corrections and found no further regression in the reviewed paths.
+
+On the isolated WSL `.65` build, 45 clipboard cases passed with 550 assertions and all four delayed X11 GUI scenarios passed. The filament-group suite passed both cases. The broader wipe-tower suite showed the same two failed assertions on the unchanged baseline and final code with the same local test-link setup.

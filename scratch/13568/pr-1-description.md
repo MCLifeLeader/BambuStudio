@@ -8,35 +8,31 @@ This PR lets users copy complete, editable objects between Studio instances. A s
 
 | Area | Change | Why it matters |
 | --- | --- | --- |
-| Copy and paste | Studio exposes editable selections through its native object clipboard format on Windows, macOS, and Linux. Existing local object paste, text editing, and local-only selection types remain available. | Users can transfer objects directly between projects without an export and import. |
-| Editable model data | Paste preserves multipart geometry, modifiers, painting, linked instances, placement, and applicable overrides. The object-only payload validates data before insertion. | The destination can continue editing the selection, and invalid data does not leave a partial import. |
-| Plates and placement | Plate sets preserve order, names, membership, exact plate-relative placement, and explicitly selected empty plates. A single-plate selection can shift together to make room. Validation accounts for bed limits, rotated objects, assigned nozzle reach, sequential clearance, and the required prime tower. | Objects keep their intended layout and paste respects the destination’s actual printing constraints. |
-| Filaments | Paste reuses compatible destination slots or creates needed slots and project presets. It preserves painted assignments, support flags, color ramps, and mixed recipes, and checks for a common installed nozzle diameter for mixed components. | A selection stays usable when the destination has a different palette, slot order, or nozzle configuration. |
+| Cross-window Copy and Paste | The native object format carries complete editable objects or selected linked instances on Windows, macOS, and Linux. Cut, part and settings paste, and ordinary text editing keep their existing behavior. | Users can move editable work between projects without an export and import. |
+| Editable model data | The object payload preserves multipart geometry, modifiers, painting, editable text and SVG, layer ranges and profiles, per-object overrides, and the selection’s transforms and printability. Paste validates the payload before insertion. | Users can continue editing the result, and rejected data leaves the destination project intact. |
+| Plate sets | A selection spanning plates preserves their order, names, membership, and exact plate-relative positions. Select All includes empty plates. A partial selection transfers only the plates it uses. Paste preserves customized empty destination plates and uses the destination’s settings for new plates. | Users can reuse a multi-plate layout while keeping the target project’s printer and process choices. |
+| Placement and printability | Single-plate paste can shift the selection together. Paste checks the destination’s bed, rotated footprints, nozzle reach, sequential clearance, spiral-vase rules, and prime tower. The preflight and slicer use the same effective plate configuration and printability rules. | A paste that fits the source plate can be accepted or rejected against the constraints of the destination before it changes the project. |
+| Filaments | Paste reuses compatible destination slots or adds the needed slots and project presets. It remaps object, part, layer, paint, and print-role assignments, and preserves support flags, color ramps, and mixed recipes. Mixed components need a common installed nozzle diameter. | The pasted objects keep their intended assignments, and existing destination objects keep theirs when the palette order changes. |
 | Undo and redo | Paste records its changes as one action, including added objects, plates, and palette changes. | Users can undo the paste without manually restoring each affected part of the project. |
 | Linux clipboard | The X11 receive path limits announced and accumulated transfer size and has a transfer deadline. | Oversized or stalled data can be rejected during transfer. |
 
-The PR also integrates the upstream Studio v02.09.02.65 release baseline.
+## Try the copy and paste workflow
 
-## Changes from the engineering review
+1. In Preferences, clear **Keep only one Bambu Studio instance**. Open two instances of the same test build with different projects.
+2. In **Prepare**, select a whole object or a subset of its linked instances. Copy with Ctrl+C or Command+C. Activate the destination plate and paste with Ctrl+V or Command+V. Verify editability, placement, and filament assignments, then try Undo and Redo.
+3. Repeat with objects on two source plates and an empty source plate. Use **Select All** before Copy to include empty plates. Verify the plate order and names, the objects’ position on each plate, and that any customized empty destination plate is preserved.
 
-| Issue | Fix |
+## Copy and paste fixes
+
+| Issue exposed by Copy or Paste | Fix |
 | --- | --- |
-| Undo could discard a separately added filament or bring back a separately deleted one. | Paste history tracks slot identity through palette edits. It removes and restores the slots it owns and remaps assignments, purge data, and layer tool changes to the current layout. |
-| Adding a filament during paste could replace inherited nozzle assignments on unrelated plates. | Palette growth preserves inherited mappings, including explicitly empty mappings. |
+| Undo could discard a separately added filament, restore a deleted one, or resolve an old slot number after an undo branch was discarded. | Clipboard history retains slot identities. Undo removes and restores the slots owned by the paste and resolves saved assignments, purge data, and layer tool changes against the current palette. |
+| Adding a physical filament during paste could shift mixed-slot references or overwrite inherited nozzle assignments. | Paste and the filament sidebar use the same slot ordering. They remap affected wall, infill, and support roles, plate mappings, and print order while preserving inheritance, including explicitly empty maps. |
+| Paste could reject an eligible nozzle on a plate with an explicitly empty inherited map. | Paste preflight and background slicing share the plate configuration overlay used to resolve the map. |
 | A plate-set paste could consume a customized empty plate. | The active plate is reused only when its settings match a fresh plate and the incoming layout fits. |
+| Copy could miss uncached plate membership in a loaded project or silently omit an off-plate instance. | Copy recovers plate membership from placed geometry when needed. It reports an unassigned instance that prevents a plate-set copy. |
 | Clone could replace the originating window’s last explicit Copy. | Clone uses its own temporary selection buffer. The last explicit copy remains available in both windows. |
-| A spiral-vase plate could reject an unprintable reference object for settings it would never slice. | Preflight and preview use the same printability rule. Every transferred instance still has to fit physically. |
-
-The sidebar and clipboard now share the slot permutation used when inserting physical filaments before mixed filaments. Placement regression tests call the same planner used by Paste.
-
-## Follow-up regressions
-
-| Issue | Fix |
-| --- | --- |
-| Undo could restore an old numeric filament assignment after branching discarded the last paste entry. | Older snapshots retain the slot identities needed to resolve assignments against the current palette. |
-| Adding a physical slot before mixed slots could shift existing print-role and per-plate nozzle assignments. | The insertion remaps affected wall, infill, and support assignments, explicit plate mappings, and print order. |
-| Paste could reject an eligible nozzle when a plate inherited an explicitly empty map. | Paste preflight and background slicing share the same plate-config overlay and preserve inherited mappings. |
-| A disabled reference already on the destination could count as a second printable object in spiral-vase mode. | The printable-instance count checks both the parent object and the instance. |
+| A disabled reference could count as a second printable object or fail a spiral-vase check for settings it would never slice. | Preflight and preview apply the same rule at both object and instance level. All transferred geometry still has to fit. |
 
 ## Known limitations
 
@@ -45,16 +41,18 @@ The sidebar and clipboard now share the slot permutation used when inserting phy
 | Native Wayland | GTK 3 buffers the payload before Studio can enforce its size limit. The receive-side size check during transfer applies to X11. |
 | macOS GUI verification | The native pasteboard smoke passes on Apple silicon and Intel. A full two-window application run remains open. |
 
-## Verification
+## Copy and paste validation
 
-| Environment | Result |
-| --- | --- |
-| Windows x64 Release | Built and installed the app. The installed executable passed its startup check. The clipboard suite passed **41 cases and 483 assertions**. The undo filter also passed **8 cases and 82 assertions** when run independently. |
-| Windows x64 Release, isolated two-process GUI | Passed twice consecutively. The harness uses a fresh private window station, separate Studio profiles, and the already-installed runtime DLLs. Copy and Paste on the Prepare canvas added one object to the empty destination. Its automatic recovery project matched all 868 source triangles to 0.0001 mm after translation. |
-| Ubuntu WSL 2, X11 | Built and installed the app. The installed executable passed its startup check. The clipboard suite passed **41 cases and 483 assertions**. Five two-window GUI scenarios passed, covering a single object, partial selection after panning, linked objects across plates, empty plates, and undo/redo. |
-| Ubuntu WSL 2, Clone regression | Copied one object, cloned a different object, then pasted the original copy in both windows. Saved project contents confirmed that Clone did not replace the explicit copy. |
-| Manual testing | Michael Carey reported passing manual tests on both the Windows and WSL builds. |
-| GitHub Actions, Ubuntu 22.04 x64 | Passed on `e974fac91`. The existing build workflow ran one clipboard target through CTest, with **41 Catch2 cases and 483 assertions**. The job fails if CTest finds no matching test. [PR build and test job](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799519/job/148798868519) |
-| GitHub Actions, macOS 15 Apple silicon and Intel | Both jobs passed on `e974fac91`. The new workflow compiles the production AppKit adapter, checks that exact binary data survives between two processes, and verifies that copying text clears the custom format. [PR smoke run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799600) |
+The existing Catch2 framework registers one CTest target for this feature. Its 41 cases cover the clipboard codec and editable model data (10), filament mapping (11), destination placement (12), and paste history after palette edits (8). The placement cases exercise the production planner and its geometry helpers.
 
-The clipboard suite includes regressions for independent palette additions and deletions, branching undo history, mixed-slot reordering, inherited nozzle mappings, customized empty plates, and disabled spiral-vase references.
+| Check | What it verifies | Result |
+| --- | --- | --- |
+| Catch2 on Windows Release and Ubuntu WSL 2 | Serialization and rejection of invalid payloads, painted and mixed filament assignments, placement constraints, and independent palette changes across Undo and Redo. | 41 cases and 483 assertions passed on each platform. |
+| Windows Release, isolated two-process GUI | Actual Copy and Paste in two installed Studio processes on a private window station. The destination starts empty and writes its recovery project after paste. | Passed twice. Each pasted object’s 868 triangles matched the source to 0.0001 mm after translation. |
+| Ubuntu WSL 2, X11 two-process GUI | Single-object transfer, partial selections, linked objects across plates, empty plates, Undo and Redo, and Clone preserving the last explicit Copy. | Six scenarios passed. Windows and WSL manual testing also passed. |
+| GitHub Actions, Ubuntu 22.04 x64 | The existing build workflow builds the clipboard test target and runs it with CTest. The job fails if CTest finds no matching test. | `e974fac91` passed 41 cases and 483 assertions. [PR build and test job](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799519/job/148798868519) |
+| GitHub Actions, macOS 15 Apple silicon and Intel | A dedicated smoke test compiles the production AppKit adapter. It checks exact binary transfer after the writer exits and confirms that copying text clears the object format. | Both jobs passed on `e974fac91`. [PR smoke run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799600) |
+
+The local Windows and WSL results above used the `.65` build. The fork’s full build matrix also reported existing dependency setup failures outside the clipboard jobs. That CI recovery has its own branch and run history. [Fork CI results](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799519) · [CI recovery](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48421840525)
+
+To run the regression suite locally, configure with `-DSLIC3R_BUILD_TESTS=ON`, build `object_clipboard_tests`, and run `ctest --test-dir <build-dir> -R '^object_clipboard_tests$' --no-tests=error --output-on-failure`.

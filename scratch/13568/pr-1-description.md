@@ -1,3 +1,5 @@
+WIP
+
 ## Why
 
 Bambu Studio could copy an editable object within one running instance. Working across two open projects meant saving or exporting the selection and importing it into the second project. That interrupted iteration and still left users to reconcile filament assignments and plate layout.

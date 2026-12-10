@@ -4,6 +4,8 @@ Bambu Studio could copy an editable object within one running instance. Working 
 
 This PR lets users copy complete, editable objects between Studio instances. A selection can land on the active destination plate or bring over its selected plates. The destination keeps its own printer and process settings. [Upstream request #13568](https://github.com/bambulab/BambuStudio/issues/13568)
 
+The feature branch starts from upstream `master` and merges Bambu Studio `v02.09.02.65`, the release baseline used for the Windows and WSL validation builds.
+
 ## What changes
 
 | Area | Change | Why it matters |
@@ -53,6 +55,12 @@ The existing Catch2 framework registers one CTest target for this feature. Its 4
 | GitHub Actions, Ubuntu 22.04 x64 | The existing build workflow builds the clipboard test target and runs it with CTest. The job fails if CTest finds no matching test. | `e974fac91` passed 41 cases and 483 assertions. [PR build and test job](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799519/job/148798868519) |
 | GitHub Actions, macOS 15 Apple silicon and Intel | A dedicated smoke test compiles the production AppKit adapter. It checks exact binary transfer after the writer exits and confirms that copying text clears the object format. | Both jobs passed on `e974fac91`. [PR smoke run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799600) |
 
-The local Windows and WSL results above used the `.65` build. The fork’s full build matrix also reported existing dependency setup failures outside the clipboard jobs. That CI recovery has its own branch and run history. [Fork CI results](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799519) · [CI recovery](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48421840525)
+The existing matrix needs three build repairs to compile the clipboard-enabled app across the supported runners.
+
+- Windows uses the installed Visual Studio toolchains and CMake archive extraction for DeviceWeb’s Node runtime. The ARM64 lane uses a checksum-pinned FFmpeg archive and fixes OpenMeshCraft’s Windows SDK header scope.
+- Dependency setup fixes Boost.Locale’s CMake source grouping, skips the OpenCV Python configuration the app does not need, and adds a checksum-verified TIFF mirror.
+- macOS uses a pinned CMake release and restores `zstd` with the system `curl` after building dependencies.
+
+The combined workflow runs on the `.65` commit `d12b31c8c`. The `.66` change on the branch updates only the version string and was skipped by CI. [Integrated `.65` build matrix](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48476599343) · [Integrated `.65` macOS smoke](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48476599192)
 
 To run the regression suite locally, configure with `-DSLIC3R_BUILD_TESTS=ON`, build `object_clipboard_tests`, and run `ctest --test-dir <build-dir> -R '^object_clipboard_tests$' --no-tests=error --output-on-failure`.

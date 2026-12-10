@@ -53,7 +53,7 @@ The existing Catch2 framework registers one CTest target for this feature. Its 4
 | Windows Release, isolated two-process GUI | Actual Copy and Paste in two installed Studio processes on a private window station. The destination starts empty and writes its recovery project after paste. | Passed twice. Each pasted object’s 868 triangles matched the source to 0.0001 mm after translation. |
 | Ubuntu WSL 2, X11 two-process GUI | Single-object transfer, partial selections, linked objects across plates, empty plates, Undo and Redo, and Clone preserving the last explicit Copy. | Six scenarios passed. Windows and WSL manual testing also passed. |
 | GitHub Actions, Ubuntu 22.04 x64 | The existing build workflow builds the clipboard test target and runs it with CTest. The job fails if CTest finds no matching test. | `e974fac91` passed 41 cases and 483 assertions. [PR build and test job](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799519/job/148798868519) |
-| GitHub Actions, macOS 15 Apple silicon and Intel | A dedicated smoke test compiles the production AppKit adapter. It checks exact binary transfer after the writer exits and confirms that copying text clears the object format. | Both jobs passed on `e974fac91`. [PR smoke run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799600) |
+| GitHub Actions, macOS 15 Apple silicon and Intel | A dedicated smoke test compiles the production AppKit adapter. It checks exact binary transfer after the writer exits and confirms that copying text clears the object format. | Both jobs passed on the integrated `.65` commit `d12b31c8c`. [PR smoke run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48476599192) |
 
 The existing matrix needs three build repairs to compile the clipboard-enabled app across the supported runners.
 
@@ -61,6 +61,6 @@ The existing matrix needs three build repairs to compile the clipboard-enabled a
 - Dependency setup fixes Boost.Locale’s CMake source grouping, skips the OpenCV Python configuration the app does not need, and adds a checksum-verified TIFF mirror.
 - macOS uses a pinned CMake release and restores `zstd` with the system `curl` after building dependencies.
 
-The combined workflow runs on the `.65` commit `d12b31c8c`. The `.66` change on the branch updates only the version string and was skipped by CI. [Integrated `.65` build matrix](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48476599343) · [Integrated `.65` macOS smoke](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48476599192)
+The combined workflow runs on the `.65` commit `d12b31c8c`. The `.66` change on the branch updates only the version string and was skipped by CI. A separate upstream PR tracks several of the same runner failures. [Integrated `.65` build matrix](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48476599343) · [Upstream CI repair #13499](https://github.com/bambulab/BambuStudio/pull/13499)
 
 To run the regression suite locally, configure with `-DSLIC3R_BUILD_TESTS=ON`, build `object_clipboard_tests`, and run `ctest --test-dir <build-dir> -R '^object_clipboard_tests$' --no-tests=error --output-on-failure`.

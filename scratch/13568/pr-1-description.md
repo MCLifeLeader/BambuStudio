@@ -43,18 +43,18 @@ The sidebar and clipboard now share the slot permutation used when inserting phy
 | Area | Status |
 | --- | --- |
 | Native Wayland | GTK 3 buffers the payload before Studio can enforce its size limit. The receive-side size check during transfer applies to X11. |
-| Automated Windows two-process smoke | The isolated harness was blocked by private window-station creation. Windows manual testing passed separately. |
-| macOS GUI verification | A previous adapter-only check passed on Apple silicon and Intel. A full two-window application run remains open. |
+| macOS GUI verification | The native pasteboard smoke passes on Apple silicon and Intel. A full two-window application run remains open. |
 
 ## Verification
 
 | Environment | Result |
 | --- | --- |
 | Windows x64 Release | Built and installed the app. The installed executable passed its startup check. The clipboard suite passed **41 cases and 483 assertions**. The undo filter also passed **8 cases and 82 assertions** when run independently. |
+| Windows x64 Release, isolated two-process GUI | Passed twice consecutively. The harness uses a fresh private window station, separate Studio profiles, and the already-installed runtime DLLs. Copy and Paste on the Prepare canvas added one object to the empty destination. Its automatic recovery project matched all 868 source triangles to 0.0001 mm after translation. |
 | Ubuntu WSL 2, X11 | Built and installed the app. The installed executable passed its startup check. The clipboard suite passed **41 cases and 483 assertions**. Five two-window GUI scenarios passed, covering a single object, partial selection after panning, linked objects across plates, empty plates, and undo/redo. |
 | Ubuntu WSL 2, Clone regression | Copied one object, cloned a different object, then pasted the original copy in both windows. Saved project contents confirmed that Clone did not replace the explicit copy. |
 | Manual testing | Michael Carey reported passing manual tests on both the Windows and WSL builds. |
-| GitHub Actions, Ubuntu 22.04 x64 | The existing build workflow now builds and runs the clipboard Catch2 target through CTest. The job fails if no test is found. [PR workflow run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799519) |
-| GitHub Actions, macOS 15 Apple silicon and Intel | A smoke test compiles the production AppKit adapter, checks that exact binary data survives between two processes, and verifies that copying text clears the custom format. [PR smoke run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799600) |
+| GitHub Actions, Ubuntu 22.04 x64 | The existing build workflow runs the clipboard Catch2 target through CTest and fails if no test is found. The first hosted run is in progress. [PR workflow run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799519/job/148798868519) |
+| GitHub Actions, macOS 15 Apple silicon and Intel | Both jobs passed on `e974fac91`. The new workflow compiles the production AppKit adapter, checks that exact binary data survives between two processes, and verifies that copying text clears the custom format. [PR smoke run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799600) |
 
 The clipboard suite includes regressions for independent palette additions and deletions, branching undo history, mixed-slot reordering, inherited nozzle mappings, customized empty plates, and disabled spiral-vase references.

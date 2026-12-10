@@ -125,3 +125,14 @@ The Windows and WSL Release builds used the same 13 source and test files now co
 | Windows Release CTest | `build/vs2026/review-fixes-ctest.log` records 38 cases, 442 assertions, and no failures. The installed binary matched the built binary and exited successfully in help mode. |
 | WSL Release CTest | `~/bambu-clipboard-13568/pr-1-1a3e72d/review-fixes.lWPeK2/clipboard-ctest.log` records the same passing totals. The run directory also contains the source manifest and installed app. |
 | WSL two-window GUI | The `ui.Rer8mQ/` logs in the WSL run directory cover five passing scenarios. The `clone-ui/` evidence verifies that when one object was copied and another cloned, both windows pasted the original copied object. |
+
+### Merge-readiness follow-up
+
+The follow-up at `1decf0a2f` keeps filament identity rebinding active after undo history branches, remaps mixed-slot assignments during independent palette growth, preserves inherited nozzle maps in both paste preview and background slicing, and excludes disabled destination references from spiral-vase counts. Clipboard tests initialize the resource path at startup so filtered runs can execute independently.
+
+| Verification | Result |
+| --- | --- |
+| Windows x64 Release | `build/vs2026/branch-rebind-ctest.log` records **41 passed cases and 483 assertions**. The refreshed install matched the built DLL and executable and passed startup. |
+| Ubuntu WSL 2 Release | `~/bambu-clipboard-13568/pr-1-1a3e72d/review-fixes.CCkchJ/clipboard-ctest.log` records **41 passed cases and 483 assertions**. All six isolated X11 scenarios passed, including Clone, and the installed app passed startup. |
+| Manual testing | Michael Carey reported passing manual tests on both the Windows and WSL builds. |
+| CI dependency recovery | The separate `ci/clipboard-build-recovery` branch at `6bfe3a26a` addresses the six setup failures in the PR #1 run. The Windows x64 dependency configure, patched Boost.Locale configure, workflow and shell checks, and download checksum checks passed locally. Hosted verification was queued at publication. [Original CI run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48384646108) · [Recovery matrix](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48407008035) |

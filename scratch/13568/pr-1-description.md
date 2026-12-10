@@ -1,5 +1,3 @@
-WIP
-
 ## Why
 
 Bambu Studio could copy an editable object within one running instance. Working across two open projects meant saving or exporting the selection and importing it into the second project. That interrupted iteration and still left users to reconcile filament assignments and plate layout.
@@ -57,12 +55,12 @@ The existing Catch2 framework registers one CTest target for this feature. Its 4
 | GitHub Actions, Ubuntu 22.04 x64 | The existing build workflow builds the clipboard test target and runs it with CTest. The job fails if CTest finds no matching test. | `e974fac91` passed 41 cases and 483 assertions. [PR build and test job](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48442799519/job/148798868519) |
 | GitHub Actions, macOS 15 Apple silicon and Intel | A dedicated smoke test compiles the production AppKit adapter. It checks exact binary transfer after the writer exits and confirms that copying text clears the object format. | Both jobs passed on the integrated `.65` commit `d12b31c8c`. [PR smoke run](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48476599192) |
 
-The existing matrix needs three build repairs to compile the clipboard-enabled app across the supported runners.
+This PR includes the build repairs from our recovery branch in `d12b31c8c`. They address runner and dependency failures encountered while building the clipboard-enabled app.
 
 - Windows uses the installed Visual Studio toolchains and CMake archive extraction for DeviceWeb’s Node runtime. The ARM64 lane uses a checksum-pinned FFmpeg archive and fixes OpenMeshCraft’s Windows SDK header scope.
 - Dependency setup fixes Boost.Locale’s CMake source grouping, skips the OpenCV Python configuration the app does not need, and adds a checksum-verified TIFF mirror.
 - macOS uses a pinned CMake release and restores `zstd` with the system `curl` after building dependencies.
 
-The combined workflow runs on the `.65` commit `d12b31c8c`. The `.66` change on the branch updates only the version string and was skipped by CI. A separate upstream PR tracks several of the same runner failures. [Integrated `.65` build matrix](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48476599343) · [Upstream CI repair #13499](https://github.com/bambulab/BambuStudio/pull/13499)
+The combined workflow runs on the `.65` commit `d12b31c8c`. The `.66` change on the branch updates only the version string and was skipped by CI. Upstream PR #13499 tracks several of the same runner failures. [Integrated `.65` build matrix](https://github.com/MCLifeLeader/BambuStudio/actions/runs/48476599343) · [Upstream CI repair #13499](https://github.com/bambulab/BambuStudio/pull/13499)
 
 To run the regression suite locally, configure with `-DSLIC3R_BUILD_TESTS=ON`, build `object_clipboard_tests`, and run `ctest --test-dir <build-dir> -R '^object_clipboard_tests$' --no-tests=error --output-on-failure`.
